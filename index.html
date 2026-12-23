@@ -23,7 +23,6 @@
     along with this program. If not, see <https://gnu.org>.
   -->
 
-  <!-- Local-First AI Vision Libraries (Cacheable for 100% Offline Operation) -->
   <script src="https://jsdelivr.net"></script>
   <script src="https://jsdelivr.net"></script>
 
@@ -53,21 +52,39 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 14px;
+      gap: 6px;
+      padding: 8px 12px;
       background: var(--panel);
       border-bottom: 1px solid #263238;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
+      z-index: 5;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .badge {
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 12px;
       font-weight: 700;
       background: #263238;
       color: var(--cyan);
+      white-space: nowrap;
     }
     .badge.ok { background: rgba(0, 230, 118, 0.15); color: var(--green); }
     .badge.warn { background: rgba(255, 23, 68, 0.2); color: var(--red); }
+
+    #btnAbout {
+      padding: 5px 10px;
+      border-radius: 12px;
+      background: #37474f;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
 
     main {
       position: relative;
@@ -103,7 +120,7 @@
       border-radius: 10px;
       border: 1px solid #263238;
       font-family: monospace;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       line-height: 1.5;
     }
 
@@ -122,7 +139,7 @@
       border: none;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       cursor: pointer;
       background: #263238;
       color: var(--text);
@@ -133,14 +150,73 @@
     #btnUsb { background: #2e7d32; color: #fff; }
     #btnOverride { background: #b71c1c; color: #fff; }
     #btnOverride.active { background: #ff1744; box-shadow: 0 0 16px var(--red); }
+
+    /* About & Compatibility Modal */
+    #aboutModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.94);
+      z-index: 20;
+      overflow-y: auto;
+      padding: 20px;
+      user-select: text;
+    }
+
+    .about-card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid #37474f;
+      border-radius: 14px;
+      padding: 22px;
+      line-height: 1.6;
+    }
+
+    .about-card h1 {
+      color: var(--cyan);
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .about-card h2 {
+      color: var(--green);
+      font-size: 1.05rem;
+      margin-top: 18px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #263238;
+      padding-bottom: 4px;
+    }
+
+    .about-card p, .about-card li {
+      font-size: 0.92rem;
+      color: #cfd8dc;
+      margin-bottom: 8px;
+    }
+
+    .about-card ul {
+      padding-left: 20px;
+    }
+
+    .close-btn {
+      width: 100%;
+      margin-top: 18px;
+      background: var(--cyan);
+      color: #0b0d10;
+      font-size: 0.95rem;
+      padding: 14px;
+    }
   </style>
 </head>
 <body>
 
   <header>
-    <div><strong>SINCOLE C5</strong> <span style="opacity:0.6;">GPLv3 OPEN SAFETY</span></div>
-    <div id="statusAi" class="badge">AI: LOADING</div>
-    <div id="statusUsb" class="badge warn">ESP32: DISCONNECTED</div>
+    <div><strong>SINCOLE C5</strong> <span style="opacity:0.65;">GPLv3</span></div>
+    <div class="header-right">
+      <div id="statusAi" class="badge">AI: LOADING</div>
+      <div id="statusUsb" class="badge warn">ESP32: OFF</div>
+      <button id="btnAbout">ABOUT</button>
+    </div>
   </header>
 
   <main>
@@ -162,13 +238,44 @@
     <button id="btnOverride">HOLD OVERRIDE</button>
   </footer>
 
-<script>
-/**
- * SINCOLE C5 OPEN COLLISION AVOIDANCE CORE (GPLv3)
- * Local-first deterministic perception + 20 Hz binary serial watchdog
- */
+  <!-- Full-Screen About & Universal Compatibility Overlay -->
+  <div id="aboutModal">
+    <div class="about-card">
+      <h1>Sincole C5 — Open Active Collision Avoidance</h1>
+      <p><strong>Dedicated to Sir Clive Sinclair</strong> | Released under <strong>GNU GPLv3</strong> for public safety and future advancement.</p>
 
-// --- Configuration & Known Physical Object Widths (Meters) ---
+      <h2>1. Purpose: Preventing Accidents & Modernising Micro-EV Laws</h2>
+      <p>
+        This project turns any standard smartphone and an inexpensive <strong>ESP32-S3 microcontroller</strong> into a deterministic, active collision-avoidance system. By proving that real-time AI vision, IMU rollover sensing, and hardware fail-safes can prevent crashes before they happen, this platform provides real-world safety evidence to support modernising transport regulations—such as safely accommodating enclosed, lightweight micro-EVs up to <strong>1,000W and under 180 kg</strong> alongside existing 250W e-bikes.
+      </p>
+
+      <h2>2. Universal Plug-and-Play Compatibility</h2>
+      <p>
+        Because the system interfaces through standard motor-controller brake cut-off and regenerative braking lines, it works across both new builds and existing vehicles without altering their legal power ratings:
+      </p>
+      <ul>
+        <li><strong>Existing E-Bikes & Trikes (250W EAPC Legal):</strong> Plugs inline via a standard 2-pin/3-pin Julet brake sensor Y-harness. Cuts motor power and engages regenerative braking automatically when an imminent hazard is detected, keeping older e-bikes 100% road-legal.</li>
+        <li><strong>Mobility Scooters & Enclosed Micro-EVs:</strong> Interfaces with the controller's throttle/brake inhibit line to provide progressive speed tapering around pedestrians, kerbs, and blind corners.</li>
+        <li><strong>High-Risk Off-Road & Industrial Machinery:</strong> Scales directly to agricultural quad bikes (rollover + obstacle cut-off), warehouse plant equipment, and marine craft.</li>
+      </ul>
+
+      <h2>3. Three-Tier Progressive Safety Envelope</h2>
+      <ul>
+        <li><strong>Zone 1 (Awareness — TTC &lt; 4.5s):</strong> Visual radar highlight and smooth acceleration ramp limiting.</li>
+        <li><strong>Zone 2 (Speed Matching — TTC &lt; 2.8s):</strong> Audible warning and progressive power reduction / regenerative braking.</li>
+        <li><strong>Zone 3 (Emergency Intervention — TTC &lt; 1.2s or Tilt &gt; 22°):</strong> Immediate hardware motor cut-off and proportional braking, backed by a 120 ms dead-man USB watchdog and instant manual rider override.</li>
+      </ul>
+
+      <h2>4. 100% Open Source & Local-First Privacy</h2>
+      <p>
+        All AI processing runs locally on your own smartphone with zero cloud servers, zero tracking, and no remote kill-switches. Licensed under <strong>GNU GPLv3</strong> so no government or corporation can lock down or weaponise the technology behind closed doors.
+      </p>
+
+      <button class="close-btn" id="btnCloseAbout">RETURN TO LIVE RADAR</button>
+    </div>
+  </div>
+
+<script>
 const OBJECT_WIDTHS_M = {
   person: 0.50,
   bicycle: 0.65,
@@ -179,18 +286,17 @@ const OBJECT_WIDTHS_M = {
   dog: 0.35
 };
 
-const FOCAL_FACTOR = 1.15;      // Calibrated for standard wide smartphone lens
-const ROLL_LIMIT_DEG = 22.0;    // Lateral rollover threshold for delta trike
-const HEARTBEAT_MS = 50;        // Strict 20 Hz (50 ms) serial packet rate
+const FOCAL_FACTOR = 1.15;
+const ROLL_LIMIT_DEG = 22.0;
+const HEARTBEAT_MS = 50;
 
-// --- Global State ---
 let model = null;
 let serialPort = null;
 let serialWriter = null;
 let rollingCounter = 0;
 
 let state = {
-  threatTier: 0,          // 0=Clear, 1=Awareness, 2=Regen/Slow, 3=Emergency Cut
+  threatTier: 0,
   closestDistM: 25.5,
   ttcSec: 25.5,
   allowedPowerPct: 100,
@@ -211,116 +317,6 @@ let blackBoxLogs = [
   "timestamp,lat,lon,speed_mph,roll_deg,threat_tier,closest_m,ttc_s,allowed_pwr,override"
 ];
 
-// --- DOM Elements ---
 const video = document.getElementById("cam");
 const canvas = document.getElementById("radarCanvas");
 const ctx = canvas.getContext("2d");
-const statusAi = document.getElementById("statusAi");
-const statusUsb = document.getElementById("statusUsb");
-const hudBox = document.getElementById("hudBox");
-
-// --- 1. Load TensorFlow.js COCO-SSD Model ---
-(async function initAI() {
-  try {
-    await tf.ready();
-    model = await cocoSsd.load({ base: "lite_mobilenet_v2" });
-    statusAi.textContent = "AI: READY (GPU)";
-    statusAi.classList.add("ok");
-  } catch (err) {
-    statusAi.textContent = "AI: ERROR";
-    statusAi.classList.add("warn");
-    console.error("AI Init Failed:", err);
-  }
-})();
-
-// --- 2. Start Camera, IMU Gyro/Accel & GPS ---
-document.getElementById("btnStart").addEventListener("click", async () => {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: false
-    });
-    video.srcObject = stream;
-    await video.play();
-
-    // Request iOS/Android motion permissions if needed
-    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
-      await DeviceMotionEvent.requestPermission();
-    }
-
-    window.addEventListener("devicemotion", (e) => {
-      if (e.rotationRate && e.rotationRate.gamma !== null) {
-        state.yawRateRad = (e.rotationRate.gamma * Math.PI) / 180;
-      }
-      const acc = e.accelerationIncludingGravity;
-      if (acc && acc.x !== null && acc.y !== null && acc.z !== null) {
-        state.rollDeg = Math.atan2(acc.x, Math.sqrt(acc.y * acc.y + acc.z * acc.z)) * (180 / Math.PI);
-      }
-    });
-
-    if ("geolocation" in navigator) {
-      navigator.geolocation.watchPosition(
-        (pos) => {
-          state.lat = pos.coords.latitude;
-          state.lon = pos.coords.longitude;
-          state.speedMph = pos.coords.speed ? pos.coords.speed * 2.23694 : 0.0;
-        },
-        () => {},
-        { enableHighAccuracy: true, maximumAge: 500 }
-      );
-    }
-
-    // Keep screen awake during ride
-    if ("wakeLock" in navigator) {
-      navigator.wakeLock.request("screen").catch(() => {});
-    }
-
-    requestAnimationFrame(visionLoop);
-  } catch (err) {
-    alert("Camera/Sensor permission denied or HTTPS required: " + err.message);
-  }
-});
-
-// --- 3. Connect WebSerial USB-C to ESP32-S3 ---
-document.getElementById("btnUsb").addEventListener("click", async () => {
-  if (!("serial" in navigator)) {
-    alert("WebSerial not supported in this browser. Use Chrome on Android/Desktop over HTTPS.");
-    return;
-  }
-  try {
-    serialPort = await navigator.serial.requestPort();
-    await serialPort.open({ baudRate: 115200 });
-    serialWriter = serialPort.writable.getWriter();
-    state.usbConnected = true;
-    statusUsb.textContent = "ESP32: LOCKED (20Hz)";
-    statusUsb.className = "badge ok";
-  } catch (err) {
-    state.usbConnected = false;
-    statusUsb.textContent = "ESP32: FAILED";
-    statusUsb.className = "badge warn";
-  }
-});
-
-// --- 4. Hold-to-Override Safety Button ---
-const btnOverride = document.getElementById("btnOverride");
-const setOverride = (val) => {
-  state.overrideActive = val;
-  btnOverride.classList.toggle("active", val);
-};
-btnOverride.addEventListener("pointerdown", () => setOverride(true));
-btnOverride.addEventListener("pointerup", () => setOverride(false));
-btnOverride.addEventListener("pointerleave", () => setOverride(false));
-btnOverride.addEventListener("pointercancel", () => setOverride(false));
-
-// --- 5. Export Local Black-Box CSV Telemetry ---
-document.getElementById("btnCsv").addEventListener("click", () => {
-  const blob = new Blob([blackBoxLogs.join("\n")], { type: "text/csv" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `sincole_blackbox_${new Date().toISOString().replace(/[:.]/g, "-")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-// --- 6. Real-Time Vision Inference & Threat Envelope Loop ---
